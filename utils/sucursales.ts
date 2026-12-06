@@ -19,7 +19,13 @@ const sucursales: Sucursal[] = [
     }
 ]
 
-export const deliveryCost = 35;
-export const phoneNumber = "+527491060297";
+// Datos para pago por transferencia (se muestran al cliente en el formulario de envio).
+// OJO: verificar el numero. Una CLABE tiene 18 digitos; este tiene 16 (parece numero de tarjeta).
+export const transferData = {
+    bank: "BBVA",
+    label: "CLABE",
+    account: "4152 3141 4736 7745",
+    beneficiary: "Emmanuel Roldan",
+};
 
 export default sucursales;

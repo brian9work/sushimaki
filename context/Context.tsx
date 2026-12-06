@@ -1,6 +1,9 @@
+"use client"
 import { SaucerType } from '@/types/ResponseTypes';
 import { CartList, Sucursal } from '@/types/types';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+
+export type ModalOption = "delivery" | "pickup" | "" | null
 
 type ContextType = {
   branch: Sucursal;
@@ -14,11 +17,7 @@ type ContextType = {
   setCartModal: React.Dispatch<React.SetStateAction<boolean>>;
   optionModal: ModalOption;
   setOptionModal: React.Dispatch<React.SetStateAction<ModalOption>>;
-  deliveryModal: boolean;
-  setDeliveryModal: React.Dispatch<React.SetStateAction<boolean>>;
 }
-
-type ModalOption = "delivery" | "pickup" | "" | null
 
 const Context = createContext<ContextType | undefined>(undefined);
 
@@ -33,11 +32,32 @@ export const Provider = ({ children, branch }: { children: React.ReactNode; bran
   const [countModal, setCountModal] = useState<boolean>(false);
   const [selectedItem, setSelectedItem] = useState<SaucerType | null>(null);
   const [cartModal, setCartModal] = useState<boolean>(false);
-
   const [optionModal, setOptionModal] = useState<ModalOption>(null);
-  const [deliveryModal, setDeliveryModal] = useState<boolean>(false);
-  
 
+  // Carrito guardado por sucursal para no perderlo al recargar la pagina.
+  const storageKey = `sushimaki:cart:${branch.id}`;
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      // Leer localStorage solo es posible tras montar (evita desajuste de hidratacion).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (saved) setCartList(JSON.parse(saved));
+    } catch {
+      // Dato corrupto o storage bloqueado: empezar con carrito vacio.
+    }
+    setLoaded(true);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(cartList));
+    } catch {
+      // Storage lleno o bloqueado: el carrito sigue funcionando en memoria.
+    }
+  }, [storageKey, cartList, loaded]);
 
   return (
     <Context.Provider value={{
@@ -52,8 +72,6 @@ export const Provider = ({ children, branch }: { children: React.ReactNode; bran
       setCartModal,
       optionModal,
       setOptionModal,
-      deliveryModal,
-      setDeliveryModal
     }}>
       {children}
     </Context.Provider>

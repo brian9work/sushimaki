@@ -4,7 +4,7 @@ import ModalHeader from './ModalHeader';
 import ModalComponents from './ModalComponents';
 
 export default function CountModal() {
-  const { countModal, setCountModal, selectedItem, setCartList, cartList } = MyContext();
+  const { countModal, setCountModal, selectedItem, setCartList } = MyContext();
   const [quantity, setQuantity] = useState(1);
 
   if (!countModal) return null;
@@ -21,24 +21,14 @@ export default function CountModal() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Check if item already exists in cart
-    const isAlreadyInCart = cartList.some((item) => item.id === selectedItem.id);
-
-    if (isAlreadyInCart) {
-      alert("Este platillo ya está en tu carrito. Puedes modificar la cantidad desde allí.");
-      handleClose();
-      return;
-    }
-
-    setCartList([
-      ...cartList,
-      {
-        id: selectedItem.id,
-        name: selectedItem.name,
-        price: selectedItem.price,
-        quantity: quantity,
-      },
-    ]);
+    // Si el platillo ya esta en el carrito, sumar la cantidad.
+    setCartList((prev) =>
+      prev.some((item) => item.id === selectedItem.id)
+        ? prev.map((item) =>
+            item.id === selectedItem.id ? { ...item, quantity: item.quantity + quantity } : item
+          )
+        : [...prev, { id: selectedItem.id, name: selectedItem.name, price: selectedItem.price, quantity }]
+    );
     handleClose();
   };
 
@@ -58,6 +48,7 @@ export default function CountModal() {
         <div className="flex items-center justify-between bg-gray-50 rounded-2xl p-2 border border-gray-100">
           <button
             type="button"
+            aria-label="Quitar uno"
             onClick={handleDecrement}
             className="w-10 h-10 flex items-center justify-center bg-white rounded-xl shadow-sm border border-gray-200 text-gray-600 hover:bg-gray-50 active:scale-95 transition-all"
           >
@@ -68,6 +59,7 @@ export default function CountModal() {
 
           <input
             type="number"
+            aria-label="Cantidad"
             min="1"
             value={quantity}
             onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
@@ -77,6 +69,7 @@ export default function CountModal() {
 
           <button
             type="button"
+            aria-label="Agregar uno"
             onClick={handleIncrement}
             className="w-10 h-10 flex items-center justify-center bg-rose-500 rounded-xl shadow-md shadow-rose-200 text-white hover:bg-rose-600 active:scale-95 transition-all"
           >

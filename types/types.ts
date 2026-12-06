@@ -1,5 +1,3 @@
-import { StaticImageData } from "next/image"
-
 export type Cart = {
    id: string
    name: string
@@ -24,7 +22,10 @@ export type Order = {
    paymentMethod?: "cash" | "transfer"
    cashAmount?: string | ""
    timeArrive?: string | ""
-   branch?: string | ""
+   /** Nombre de la colonia elegida, o texto libre si no esta en la lista. */
+   zone?: string | ""
+   /** Costo de envio; null cuando la colonia no esta en la lista y se confirma por WhatsApp. */
+   deliveryCost?: number | null
 }
 
 export type CartList = Cart[];

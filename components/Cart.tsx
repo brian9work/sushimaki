@@ -50,8 +50,8 @@ export default function Cart() {
                   <p>Tu carrito está vacío</p>
                </div>
             ) : (
-               cartList.map((item, index) => (
-                  <div key={item.id || index} className="flex gap-4 p-3 bg-gray-50 rounded-2xl items-center shadow-sm">
+               cartList.map((item) => (
+                  <div key={item.id} className="flex gap-4 p-3 bg-gray-50 rounded-2xl items-center shadow-sm">
                      {/* Placeholder Image or Icon */}
                      <div className="h-16 w-16 bg-white rounded-xl flex items-center justify-center text-2xl shadow-sm border border-gray-100 shrink-0">
                         🍱
@@ -59,18 +59,22 @@ export default function Cart() {
 
                      <div className="flex-1">
                         <h4 className="font-bold text-gray-800 line-clamp-1">{item.name}</h4>
-                        <p className="text-gray-500 text-xs mb-2">${item.price}</p>
+                        <p className="text-gray-500 text-xs mb-2">${item.price.toFixed(2)}</p>
 
                         <div className="flex items-center gap-2">
                            <button
-                              onClick={() => item.id && handleDecrement(item.id)}
+                              type="button"
+                              aria-label={`Quitar uno de ${item.name}`}
+                              onClick={() => handleDecrement(item.id)}
                               className="w-6 h-6 flex items-center justify-center bg-gray-100 rounded-lg hover:bg-gray-200 text-gray-600"
                            >
                               -
                            </button>
                            <span className="font-semibold w-6 text-center text-sm text-black">{item.quantity}</span>
                            <button
-                              onClick={() => item.id && handleIncrement(item.id)}
+                              type="button"
+                              aria-label={`Agregar uno de ${item.name}`}
+                              onClick={() => handleIncrement(item.id)}
                               className="w-6 h-6 flex items-center justify-center bg-black rounded-lg hover:bg-gray-800 text-white"
                            >
                               +
@@ -81,7 +85,9 @@ export default function Cart() {
                      <div className='flex flex-col items-end gap-2'>
                         <span className="font-bold text-rose-500">${(item.price * item.quantity).toFixed(2)}</span>
                         <button
-                           onClick={() => item.id && handleRemoveItem(item.id)}
+                           type="button"
+                           aria-label={`Eliminar ${item.name}`}
+                           onClick={() => handleRemoveItem(item.id)}
                            className="p-1.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                            title="Eliminar"
                         >
@@ -104,12 +110,12 @@ export default function Cart() {
                </div>
 
                <button
+                  type="button"
                   onClick={sendOrder}
                   className="w-full py-3 bg-black text-white rounded-xl font-bold shadow-lg shadow-gray-200 hover:bg-gray-800 transition-all active:scale-95 flex justify-center items-center gap-2"
                >
                   <span>Ordenar Ahora</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                     <path width="24" height="24" fill="none" />
+                  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                      <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" />
                   </svg>
                </button>

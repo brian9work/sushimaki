@@ -6,7 +6,7 @@ export default function OpenCartButton() {
    return (
       <div className='flex items-center justify-center'>
          <button
-            className="w-11/12 m-auto max-w-[400] cursor-pointer rounded-md bg-blue-600 px-3 py-3 text-sm font-medium text-white hover:bg-blue-800 shadow-lg uppercase"
+            className="w-11/12 m-auto max-w-[400px] cursor-pointer rounded-md bg-blue-600 px-3 py-3 text-sm font-medium text-white hover:bg-blue-800 shadow-lg uppercase"
             onClick={() => setCartModal(true)}
          >
             <span>

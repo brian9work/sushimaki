@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Footer() {
   return (
     <footer>
@@ -10,12 +12,14 @@ export default function Footer() {
             Tu restaurante merece estar online
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-white/90">
-            Crea tu menu digital hoy y empeza a recibir pedidos sin
+            Crea tu menu digital hoy y empieza a recibir pedidos sin
             complicaciones.
           </p>
           <a
             className="mt-8 inline-block rounded-full bg-white px-8 py-3 text-base font-medium transition-opacity hover:opacity-90"
             href="https://wa.me/527491086498"
+            target="_blank"
+            rel="noopener noreferrer"
             style={{ color: "rgb(37, 99, 235)" }}
           >
             Crear mi menu
@@ -45,9 +49,9 @@ export default function Footer() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   className="lucide lucide-message-circle h-4 w-4 text-slate-400"
                   aria-hidden="true"
                 >
@@ -70,9 +74,9 @@ export default function Footer() {
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
               <li>
-                <a className="hover:text-slate-900" href="/">
+                <Link className="hover:text-slate-900" href="/">
                   Inicio
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

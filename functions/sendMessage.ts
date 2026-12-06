@@ -1,42 +1,61 @@
-import { CartList, Order } from "@/types/types";
-import sucursales, { deliveryCost } from "@/utils/sucursales";
+import { CartList, Order, Sucursal } from "@/types/types";
+import { formatMoney } from "@/utils/delivery";
 
-const sendMessage = (data: Order, cartList: CartList) => {
-    const costDelivery = data.type === "delivery" ? deliveryCost : 0;
+export const cartSubtotal = (cartList: CartList) =>
+    cartList.reduce((total, item) => total + item.price * item.quantity, 0);
 
-    // Resolver telefono de la sucursal elegida; fallback a la primera sucursal.
-    const branchPhone = (sucursales.find(s => s.name === data.branch)?.number ?? sucursales[0].number).replace(/\D/g, '');
-
-    const message = `*Hola me gustaria ordenar*%0A
-${cartList.map(item => `- ${item.name} x${item.quantity} = $${(item.price * item.quantity).toFixed(2)}`).join('%0A')}%0A
-El *total* del pedido es: *$${(cartList.reduce((total, item) => total + (item.price * item.quantity), 0) + costDelivery).toFixed(2)}*`
+/** Arma el texto del pedido (sin codificar) para WhatsApp. */
+export function buildOrderMessage(data: Order, cartList: CartList, branch: Sucursal): string {
+    const subtotal = cartSubtotal(cartList);
+    const lines: string[] = [
+        "*Hola, me gustaría ordenar*",
+        "",
+        ...cartList.map(item => `- ${item.name} x${item.quantity} = ${formatMoney(item.price * item.quantity)}`),
+        "",
+    ];
 
     if (data.type === "delivery") {
-        const messageDelivery = `${message} (incluyendo costo de envio de $${costDelivery})%0A
-Tipo de Pedido: *Entrega a Domicilio*%0A
-*Sucursal que prepara:* ${data.branch}%0A
-*Dirección de Entrega:* ${data.address}%0A
-*Referencias:* ${data.references}%0A
-*Nombre del Cliente:* ${data.name}%0A
-*Método de Pago:* ${data.paymentMethod === "cash" ? "Efectivo" : "Transferencia"}${data.paymentMethod === "cash" && data.cashAmount ? `%0A*Monto para Cambio:* $${data.cashAmount}` : ""}%0A
-Gracias!`;
-
-        const url = `https://wa.me/${branchPhone}?text=${messageDelivery}`;
-        window.open(url, '_blank');
+        const cost = data.deliveryCost;
+        lines.push(
+            `Subtotal: ${formatMoney(subtotal)}`,
+            cost == null
+                ? "Envío: *por confirmar* (colonia fuera de la lista)"
+                : `Envío: ${formatMoney(cost)}`,
+            cost == null
+                ? `El *total* del pedido es: *${formatMoney(subtotal)} + envío*`
+                : `El *total* del pedido es: *${formatMoney(subtotal + cost)}*`,
+            "",
+            "Tipo de pedido: *Entrega a domicilio*",
+            `*Sucursal que prepara:* ${branch.name}`,
+            `*Colonia:* ${data.zone}`,
+            `*Dirección de entrega:* ${data.address}`,
+            `*Referencias:* ${data.references || "-"}`,
+            `*Nombre del cliente:* ${data.name}`,
+            `*Método de pago:* ${data.paymentMethod === "cash" ? "Efectivo" : "Transferencia"}`,
+        );
+        if (data.paymentMethod === "cash" && data.cashAmount) {
+            lines.push(`*Paga con:* $${data.cashAmount}`);
+        }
+    } else {
+        lines.push(
+            `El *total* del pedido es: *${formatMoney(subtotal)}*`,
+            "",
+            "Tipo de pedido: *Recoger en restaurante*",
+            `*Sucursal:* ${branch.name}`,
+            `*A nombre de:* ${data.name}`,
+            `*Hora de llegada:* ${data.timeArrive}`,
+        );
     }
-    if (data.type === "pickup") {
-        const messagePickup = `${message}%0A
-Tipo de Pedido: *Recoger en restaurante*%0A%0A
-*Sucursal:* ${data.branch}%0A
-*A nombre de:* ${data.name}%0A
-*Hora de llegada:* ${data.timeArrive}%0A
-Gracias!`;
 
-        const url = `https://wa.me/${branchPhone}?text=${messagePickup}`;
-        window.open(url, '_blank');
-    }
-
-    console.log(data);
+    lines.push("", "¡Gracias!");
+    return lines.join("\n");
 }
+
+/** Abre WhatsApp con el pedido dirigido al numero de la sucursal. */
+const sendMessage = (data: Order, cartList: CartList, branch: Sucursal) => {
+    const phone = branch.number.replace(/\D/g, "");
+    const text = encodeURIComponent(buildOrderMessage(data, cartList, branch));
+    window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
+};
 
 export default sendMessage;

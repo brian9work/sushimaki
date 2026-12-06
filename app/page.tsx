@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import sucursales from "@/utils/sucursales";
-import Footer from "@/components/Footer"
 
 export default function Home() {
   return (
@@ -42,6 +41,7 @@ export default function Home() {
                 className="flex flex-col bg-white rounded-2xl shadow-lg overflow-hidden"
               >
                 <iframe
+                  title={`Mapa de ${sucursal.name}`}
                   src={sucursal.embedded}
                   width="100%"
                   height="200"
